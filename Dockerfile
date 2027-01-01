@@ -1,11 +1,11 @@
 # Single-service production Dockerfile for Render / Railway / Fly.io
-# Includes Node.js 22, Python 3, and OpenJDK 21 (javac + java)
+# Includes Node.js 22, Python 3, and OpenJDK (javac + java)
 FROM node:22-bookworm-slim
 
 # Install Python 3 and Java JDK (needed by the code execution sandbox)
 RUN apt-get update && apt-get install -y --no-install-recommends \
       python3 \
-      openjdk-21-jdk-headless \
+      default-jdk-headless \
       ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
