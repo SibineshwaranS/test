@@ -4,7 +4,7 @@ const path = require('path');
 const { spawn } = require('child_process');
 const crypto = require('crypto');
 
-const PYTHON_BIN = process.env.PYTHON_BIN || 'python';
+const PYTHON_BIN = process.env.PYTHON_BIN || (process.platform === 'win32' ? 'python' : 'python3');
 const JAVAC_BIN = process.env.JAVAC_BIN || 'javac';
 const JAVA_BIN = process.env.JAVA_BIN || 'java';
 const EXEC_MODE = (process.env.CODE_EXEC_MODE || 'process').toLowerCase();

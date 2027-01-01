@@ -1,3 +1,4 @@
+const fs = require('fs');
 const path = require('path');
 const dotenv = require('dotenv');
 // Load .env.local (populated by `neon deploy`) first, then fallback to .env
@@ -22,7 +23,7 @@ const adminRoutes = require('./routes/adminRoutes');
 const app = express();
 const PORT = Number(process.env.PORT) || 5000;
 
-app.use(helmet({ crossOriginResourcePolicy: false }));
+app.use(helmet({ crossOriginResourcePolicy: false, contentSecurityPolicy: false }));
 app.use(
   cors({
     origin: process.env.FRONTEND_URL
@@ -56,10 +57,19 @@ app.use('/api/auth', authRoutes);
 app.use('/api', assessmentRoutes);
 app.use('/api/admin', adminRoutes);
 
-// 404 handler
+// 404 handler for unknown API routes
 app.use('/api/*', (_req, res) => {
   res.status(404).json({ error: 'API endpoint not found.' });
 });
+
+// Serve built React frontend in production (single-service deployment)
+const frontendDist = path.resolve(__dirname, '../frontend/dist');
+if (fs.existsSync(frontendDist)) {
+  app.use(express.static(frontendDist));
+  app.get('*', (_req, res) => {
+    res.sendFile(path.join(frontendDist, 'index.html'));
+  });
+}
 
 app.use(errorHandler);
 
@@ -73,7 +83,7 @@ async function startServer() {
     // Auto-submit expired sessions every 30 seconds on backend
     sweeperInterval = setInterval(sweepExpiredSessions, 30000);
 
-    app.listen(PORT, () => {
+    app.listen(PORT, '0.0.0.0', () => {
       console.log(`========================================================`);
       console.log(`  Velai Illa Pattadhari Assessment Backend`);
       console.log(`  API URL      : http://localhost:${PORT}/api`);
