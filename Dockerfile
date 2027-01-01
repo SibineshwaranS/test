@@ -9,21 +9,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-ENV NODE_ENV=production \
-    PYTHON_BIN=python3 \
-    JAVAC_BIN=javac \
-    JAVA_BIN=java \
-    CODE_EXEC_MODE=process \
-    PORT=10000
-
 WORKDIR /app
 
 # Copy schema & seed assets
 COPY database/ ./database/
 
-# Build React frontend into /app/frontend/dist
+# Build React frontend into /app/frontend/dist (needs devDependencies like vite & tailwindcss)
 COPY frontend/package*.json ./frontend/
-RUN npm --prefix frontend ci --no-audit --no-fund
+RUN npm --prefix frontend ci --include=dev --no-audit --no-fund
 COPY frontend/ ./frontend/
 RUN npm --prefix frontend run build
 
@@ -31,6 +24,13 @@ RUN npm --prefix frontend run build
 COPY backend/package*.json ./backend/
 RUN npm --prefix backend ci --omit=dev --no-audit --no-fund
 COPY backend/ ./backend/
+
+ENV NODE_ENV=production \
+    PYTHON_BIN=python3 \
+    JAVAC_BIN=javac \
+    JAVA_BIN=java \
+    CODE_EXEC_MODE=process \
+    PORT=10000
 
 # Non-root user for safer runtime execution
 RUN useradd -m -s /bin/bash appuser && chown -R appuser:appuser /app
