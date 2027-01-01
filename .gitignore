@@ -1,0 +1,20 @@
+# Neon & Local Environment Secrets (NEVER commit!)
+.neon
+.env
+.env.local
+.env.*.local
+
+# Dependencies
+node_modules/
+backend/node_modules/
+frontend/node_modules/
+
+# Build outputs & local database data
+frontend/dist/
+backend/data/
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
